@@ -1,0 +1,19 @@
+steps:
+  - name: "python:3.13-slim"
+    id: "run-golden-evals"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        pip install -e ".[dev]"
+        PYTHONPATH=src pytest -v
+
+  - name: "hashicorp/terraform:1.7"
+    id: "terraform-validate"
+    dir: "terraform"
+    args: ["init", "-backend=false"]
+
+  - name: "hashicorp/terraform:1.7"
+    id: "terraform-check"
+    dir: "terraform"
+    args: ["validate"]
